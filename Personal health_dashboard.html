@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แดชบอร์ดสุขภาพส่วนตัว | 9–15 พ.ย.</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#718096;--line:#e8edf4;--blue:#4778e6;--teal:#18a889;--purple:#8666d8;--orange:#e99a43}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 48px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
+h1{font-size:clamp(24px,4vw,32px);margin:0 0 6px;letter-spacing:-.5px}.sub{color:var(--muted);font-size:14px}.tag{background:#eaf0ff;color:#355fc4;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 5px 18px rgba(25,45,80,.035)}
+.kpi-label{font-size:13px;color:var(--muted);margin-bottom:12px}.kpi-value{font-size:30px;font-weight:750;letter-spacing:-1px;line-height:1.1}.kpi-unit{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}.kpi-note{font-size:12px;color:var(--muted);margin-top:9px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-bottom:18px}.section-title{font-size:17px;font-weight:700;margin:0 0 4px}.section-sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.chart-wrap{height:240px;position:relative}canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.activity{padding:0;overflow:hidden}.activity-head{padding:19px 20px 8px}.day{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--line)}
+.date{font-size:13px;font-weight:700}.date small{display:block;color:var(--muted);font-weight:500;margin-top:2px}.activity-name{font-size:13px}.metrics{font-size:12px;color:var(--muted);margin-top:4px}.status{font-size:11px;border-radius:999px;padding:5px 9px;background:#eef7f4;color:#16866e;white-space:nowrap}.status.rest{background:#f1f3f7;color:#697586}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px}.insight{font-size:13px;color:#536176;line-height:1.7;margin:8px 0 0}.weight{font-size:25px;font-weight:750;margin-top:8px}.foot{text-align:center;color:#9aa4b2;font-size:11px;margin-top:22px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid,.bottom{grid-template-columns:1fr}.wrap{padding:24px 14px 36px}.card{padding:16px}.day{grid-template-columns:66px 1fr auto;padding:12px 14px}.activity-head{padding:17px 14px}.kpi-value{font-size:27px}}
+@media(max-width:390px){.day{grid-template-columns:58px 1fr}.status{grid-column:2;justify-self:start}.date{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div><h1>สุขภาพของฉัน</h1><div class="sub">สรุปกิจกรรมและพฤติกรรมสุขภาพย้อนหลัง 7 วัน · 9–15 พฤศจิกายน</div></div>
+    <div class="tag">รายงาน 7 วัน</div>
+  </header>
+
+  <section class="kpis" aria-label="ตัวชี้วัดสุขภาพ">
+    <article class="card"><div class="kpi-label">วันที่ออกกำลังกาย</div><div class="kpi-value">4 <span class="kpi-unit">วัน</span></div><div class="kpi-note">จากทั้งหมด 7 วัน</div></article>
+    <article class="card"><div class="kpi-label">เวลาออกกำลังกายรวม</div><div class="kpi-value">105 <span class="kpi-unit">นาที</span></div><div class="kpi-note">เฉลี่ย 26.3 นาที/วันที่ออกกำลัง</div></article>
+    <article class="card"><div class="kpi-label">ชั่วโมงนอนเฉลี่ย</div><div class="kpi-value">7.17 <span class="kpi-unit">ชม./คืน</span></div><div class="kpi-note">ประมาณ 7 ชั่วโมง 10 นาที</div></article>
+    <article class="card"><div class="kpi-label">น้ำดื่มเฉลี่ย</div><div class="kpi-value">2.54 <span class="kpi-unit">ลิตร/วัน</span></div><div class="kpi-note">รวม 17.8 ลิตรใน 7 วัน</div></article>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <h2 class="section-title">แนวโน้มการนอน</h2><div class="section-sub">ชั่วโมงนอนในแต่ละวัน</div>
+      <div class="chart-wrap"><canvas id="sleepChart" role="img" aria-label="กราฟแนวโน้มชั่วโมงนอน 7 วัน"></canvas></div>
+      <div class="legend"><span><i class="dot" style="background:#4778e6"></i>ชั่วโมงนอน</span></div>
+    </article>
+    <article class="card">
+      <h2 class="section-title">แนวโน้มการดื่มน้ำ</h2><div class="section-sub">ปริมาณน้ำดื่มในแต่ละวัน (ลิตร)</div>
+      <div class="chart-wrap"><canvas id="waterChart" role="img" aria-label="กราฟแนวโน้มปริมาณน้ำดื่ม 7 วัน"></canvas></div>
+      <div class="legend"><span><i class="dot" style="background:#18a889"></i>ปริมาณน้ำดื่ม</span></div>
+    </article>
+  </section>
+
+  <section class="card activity">
+    <div class="activity-head"><h2 class="section-title">กิจกรรมรายวัน</h2><div class="section-sub">รายละเอียดการออกกำลังกาย การนอน และการดื่มน้ำ</div></div>
+    <div class="day"><div class="date">9 พ.ย.<small>วันจันทร์*</small></div><div><div class="activity-name">วิ่ง 30 นาที</div><div class="metrics">นอน 7.2 ชม. · น้ำ 1.8 ลิตร</div></div><span class="status">ออกกำลัง</span></div>
+    <div class="day"><div class="date">10 พ.ย.<small>วันอังคาร*</small></div><div><div class="activity-name">ปั่นจักรยาน 45 นาที</div><div class="metrics">นอน 6.5 ชม. · น้ำ 1.5 ลิตร</div></div><span class="status">ออกกำลัง</span></div>
+    <div class="day"><div class="date">11 พ.ย.</div><div><div class="activity-name">พัก / ไม่ได้ออกกำลังกาย</div><div class="metrics">นอน 7.5 ชม. · น้ำ 2.5 ลิตร</div></div><span class="status rest">วันพัก</span></div>
+    <div class="day"><div class="date">12 พ.ย.</div><div><div class="activity-name">พัก / ไม่ได้ออกกำลังกาย</div><div class="metrics">นอน 8.5 ชม. · น้ำ 3.5 ลิตร</div></div><span class="status rest">วันพัก</span></div>
+    <div class="day"><div class="date">13 พ.ย.</div><div><div class="activity-name">วิ่ง 15 นาที</div><div class="metrics">นอน 6.5 ชม. · น้ำ 2.5 ลิตร</div></div><span class="status">ออกกำลัง</span></div>
+    <div class="day"><div class="date">14 พ.ย.</div><div><div class="activity-name">พัก / ไม่ได้ออกกำลังกาย</div><div class="metrics">นอน 7.5 ชม. · น้ำ 1.5 ลิตร</div></div><span class="status rest">วันพัก</span></div>
+    <div class="day"><div class="date">15 พ.ย.</div><div><div class="activity-name">วิ่ง 15 นาที</div><div class="metrics">นอน 6.5 ชม. · น้ำ 4.5 ลิตร</div></div><span class="status">ออกกำลัง</span></div>
+  </section>
+
+  <section class="bottom" style="margin-top:18px">
+    <article class="card"><h2 class="section-title">น้ำหนักตัว</h2><div class="weight">54 <span class="kpi-unit">กก.</span></div><p class="insight">ข้อมูลน้ำหนักที่ระบุสำหรับช่วง 7 วันนี้</p></article>
+    <article class="card"><h2 class="section-title">ข้อสังเกต</h2><p class="insight">ออกกำลังกาย 4 วัน รวม 105 นาที หากต้องการเพิ่มความฟิต ค่อย ๆ เพิ่มกิจกรรมแอโรบิกให้ใกล้ 150 นาทีต่อสัปดาห์ และพยายามนอนให้ได้ 7–9 ชั่วโมงอย่างสม่ำเสมอ ปริมาณน้ำควรปรับตามอากาศ เหงื่อ และความกระหาย ไม่จำเป็นต้องฝืนดื่มมาก</p></article>
+  </section>
+  <div class="foot">คำนวณจากข้อมูลที่ให้มา · *วันในสัปดาห์ถอดตามข้อมูลต้นฉบับ</div>
+</main>
+<script>
+const labels=['9 พ.ย.','10 พ.ย.','11 พ.ย.','12 พ.ย.','13 พ.ย.','14 พ.ย.','15 พ.ย.'];
+function drawChart(id, values, color, max, unit){
+ const canvas=document.getElementById(id), ctx=canvas.getContext('2d');
+ const dpr=window.devicePixelRatio||1, rect=canvas.getBoundingClientRect();
+ canvas.width=rect.width*dpr; canvas.height=rect.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+ const w=rect.width,h=rect.height, p={l:34,r:12,t:16,b:34}, cw=w-p.l-p.r,ch=h-p.t-p.b;
+ ctx.clearRect(0,0,w,h); ctx.font='11px system-ui'; ctx.textBaseline='middle';
+ for(let i=0;i<=4;i++){let y=p.t+ch*i/4, v=max-(max*i/4);ctx.strokeStyle='#edf1f6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillStyle='#8994a4';ctx.textAlign='right';ctx.fillText(Number(v.toFixed(1)).toString(),p.l-8,y);}
+ const pts=values.map((v,i)=>({x:p.l+(cw/(values.length-1))*i,y:p.t+ch-(v/max)*ch,v}));
+ ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+ const first=pts[0],last=pts[pts.length-1];ctx.lineTo(last.x,p.t+ch);ctx.lineTo(first.x,p.t+ch);ctx.closePath();ctx.globalAlpha=.08;ctx.fillStyle=color;ctx.fill();ctx.globalAlpha=1;
+ pts.forEach((q,i)=>{ctx.beginPath();ctx.arc(q.x,q.y,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.fillStyle='#536176';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.font='10px system-ui';ctx.fillText(q.v.toFixed(1),q.x,q.y-8);ctx.textBaseline='top';ctx.fillStyle='#8994a4';ctx.font='10px system-ui';ctx.fillText(labels[i],q.x,h-25);});
+}
+function render(){drawChart('sleepChart',[7.2,6.5,7.5,8.5,6.5,7.5,6.5],'#4778e6',10,'ชม.');drawChart('waterChart',[1.8,1.5,2.5,3.5,2.5,1.5,4.5],'#18a889',5,'ลิตร');}
+render();window.addEventListener('resize',render);
+</script>
+</body>
+</html>
